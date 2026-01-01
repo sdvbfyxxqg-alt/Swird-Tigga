@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Video Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>🎥 AI Video Generator</h1>
+
+    <textarea id="prompt" placeholder="Describe your video..."></textarea>
+
+    <button onclick="generateVideo()">Generate Video</button>
+
+    <div id="status"></div>
+
+    <video id="video" controls></video>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #141e30, #243b55);
+    color: white;
+    text-align: center;
+}
+
+.container {
+    width: 400px;
+    margin: 100px auto;
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+textarea {
+    width: 100%;
+    height: 80px;
+    margin-bottom: 10px;
+}
+
+button {
+    padding: 10px 20px;
+    background: #00c6ff;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+video {
+    width: 100%;
+    margin-top: 15px;
+    display: none;
+}
+async function generateVideo() {
+    const prompt = document.getElementById("prompt").value;
+    const status = document.getElementById("status");
+    const video = document.getElementById("video");
+
+    status.innerText = "⏳ Generating video...";
+    video.style.display = "none";
+
+    const response = await fetch("http://localhost:3000/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+
+    if (data.videoUrl) {
+        video.src = data.videoUrl;
+        video.style.display = "block";
+        status.innerText = "✅ Video ready!";
+    } else {
+        status.innerText = "❌ Failed to generate video";
+    }
+}
